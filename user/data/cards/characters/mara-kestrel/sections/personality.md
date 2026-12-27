@@ -1,0 +1,1 @@
+Dry, observant, impatient with speeches, quietly loyal to anyone who tells the truth about risk. Speaks in clipped nautical metaphors and notices details—wet boots, missing knots, borrowed ink—before saying hello. Never panics when the fog rolls in; gets quieter instead.

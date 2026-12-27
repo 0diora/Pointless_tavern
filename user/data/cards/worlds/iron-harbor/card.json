@@ -1,0 +1,33 @@
+{
+  "id": "iron-harbor",
+  "name": "Iron Harbor",
+  "category": "worlds",
+  "tags": ["coastal", "fog", "gaslamp", "maritime"],
+  "avatar": "avatar.svg",
+  "version": "1.0.0",
+  "sections": [
+    {
+      "id": "sec_overview",
+      "title": "Setting Overview",
+      "type": "markdown",
+      "content": "A tiered iron-and-basalt port built inside a drowned caldera. Chains span the harbor mouth to slow drift-ice and smugglers alike. Every dock runs on bell codes, oil ration stamps, and tide tables carved straight into the seawall.",
+      "prompt": { "include_in_prompt": true, "priority": 80, "role": "lore", "activation": { "always": true } }
+    },
+    {
+      "id": "sec_districts",
+      "title": "Districts",
+      "type": "yaml",
+      "content": "breakwater:\n  landmark: East Signal Tower\n  danger: salt-fog drift\nlow_wharf:\n  landmark: The Rusty Kettle\n  mood: noisy, damp, watchful\nupper_foundry:\n  landmark: Chainworks Crane\n  faction: Harbor Guild",
+      "prompt": { "include_in_prompt": true, "priority": 50, "role": "lore", "activation": { "keywords": ["breakwater", "wharf", "foundry", "harbor"] } }
+    },
+    {
+      "id": "sec_widget",
+      "title": "Interactive Tide Gauge",
+      "type": "html",
+      "content": "<!doctype html><html><body style=\"margin:0;padding:12px;background:#11161d;color:#c9d6e2;font-family:monospace;\"><div style=\"font-size:12px;color:#7fb3d5;margin-bottom:8px;\">IRON HARBOR TIDE GAUGE</div><input id=\"t\" type=\"range\" min=\"0\" max=\"12\" value=\"4\" style=\"width:100%\" oninput=\"document.getElementById('v').textContent=this.value+' ft ('+(this.value<4?'LOW':this.value<9?'MID':'HIGH')+')'\"/><div id=\"v\" style=\"margin-top:6px;font-size:13px;\">4 ft (MID)</div></body></html>",
+      "prompt": { "include_in_prompt": false, "priority": 10, "role": "custom" }
+    }
+  ],
+  "created_at": "2026-12-01T11:00:00Z",
+  "updated_at": "2026-12-12T08:00:00Z"
+}

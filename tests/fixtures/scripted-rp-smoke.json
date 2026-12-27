@@ -1,0 +1,15 @@
+{
+  "name": "Iron Harbor Smoke RP",
+  "seed": 42,
+  "turns": [
+    {
+      "user": "I examine the East Chain bell buoy on the harbor map.",
+      "expect_lore_contains": ["Harbor Guild & Chainworks", "East Chain Bell Buoy"],
+      "expect_reply_includes": "buoy"
+    },
+    {
+      "user": "Why is the brass compass needle pulling twelve degrees east?",
+      "expect_reply_includes": "foundry"
+    }
+  ]
+}

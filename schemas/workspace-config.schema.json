@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pointless-tavern.local/schemas/workspace-config.schema.json",
+  "title": "Workspace Config",
+  "type": "object",
+  "required": ["id", "name", "active_chat", "active_preset", "user_name", "persona", "variables", "rolling_summary", "created_at", "updated_at"],
+  "properties": {
+    "id": { "type": "string" },
+    "name": { "type": "string" },
+    "description": { "type": "string" },
+    "active_chat": { "type": "string" },
+    "active_preset": { "type": "string" },
+    "user_name": { "type": "string" },
+    "persona": { "type": "string" },
+    "active_char_card": { "type": "string" },
+    "variables": { "type": "object", "additionalProperties": { "type": "string" } },
+    "rolling_summary": { "type": "string" },
+    "created_at": { "type": "string" },
+    "updated_at": { "type": "string" }
+  }
+}

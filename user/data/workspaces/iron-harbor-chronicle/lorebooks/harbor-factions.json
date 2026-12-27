@@ -1,0 +1,38 @@
+{
+  "id": "harbor-factions",
+  "name": "Iron Harbor Factions & Lore",
+  "description": "Keyword-triggered world info for Iron Harbor Chronicle.",
+  "entries": [
+    {
+      "id": "lore_guild",
+      "keys": ["guild", "chain", "chainworks", "toll"],
+      "comment": "Harbor Guild & Chainworks",
+      "content": "The Harbor Guild operates the heavy mouth-chain that seals Iron Harbor at dusk. Anyone slipping a skiff past the iron links after curfew pays double salvage or answers to the bell-wardens.",
+      "enabled": true,
+      "constant": false,
+      "insertion_order": 100,
+      "position": "before_char"
+    },
+    {
+      "id": "lore_bell_buoy",
+      "keys": ["buoy", "bell", "trawler", "gullwing"],
+      "comment": "East Chain Bell Buoy",
+      "content": "The brass bell buoy sits two cable-lengths east of the breakwater. Its clapper is stamped with warning runes from an older wreck; locals say a triple toll during low tide means salt-fog drift.",
+      "enabled": true,
+      "constant": false,
+      "insertion_order": 80,
+      "position": "after_char"
+    },
+    {
+      "id": "lore_oil",
+      "keys": ["lantern", "oil", "ration"],
+      "comment": "Lamp Oil Rationing",
+      "content": "Whale-oil lamps are rationed strictly every week. Sealed glass lanterns burn clean even in brine fog; open torches gutter out within minutes.",
+      "enabled": true,
+      "constant": true,
+      "insertion_order": 60,
+      "position": "before_char"
+    }
+  ],
+  "updated_at": "2026-12-12T10:00:00Z"
+}

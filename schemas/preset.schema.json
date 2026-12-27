@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pointless-tavern.local/schemas/preset.schema.json",
+  "title": "Prompt Preset",
+  "type": "object",
+  "required": ["id", "name", "temperature", "top_p", "max_context_tokens", "max_response_tokens", "stop_sequences", "blocks"],
+  "properties": {
+    "id": { "type": "string" },
+    "name": { "type": "string" },
+    "description": { "type": "string" },
+    "temperature": { "type": "number" },
+    "top_p": { "type": "number" },
+    "max_context_tokens": { "type": "integer", "minimum": 256 },
+    "max_response_tokens": { "type": "integer", "minimum": 64 },
+    "stop_sequences": { "type": "array", "items": { "type": "string" } },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "kind", "role", "enabled", "order"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "system_prompt",
+              "card_section",
+              "persona",
+              "lore_before",
+              "lore_after",
+              "rolling_summary",
+              "examples",
+              "variables",
+              "chat_history",
+              "post_history",
+              "custom"
+            ]
+          },
+          "role": { "type": "string", "enum": ["system", "user", "assistant"] },
+          "enabled": { "type": "boolean" },
+          "order": { "type": "integer" },
+          "content": { "type": "string" },
+          "filter_roles": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

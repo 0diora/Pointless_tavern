@@ -1,0 +1,26 @@
+{
+  "id": "lantern-watch",
+  "name": "The Lantern Watch",
+  "category": "scenarios",
+  "tags": ["mystery", "storm", "investigation", "opening"],
+  "avatar": "avatar.svg",
+  "version": "1.0.0",
+  "sections": [
+    {
+      "id": "sec_scen",
+      "title": "Premise",
+      "type": "markdown",
+      "content": "It is {{date}} at {{time}}. A salt-fog bank has rolled across Iron Harbor ahead of the equinox tide. Three fishing trawlers departed before dusk, and only two returned with lit bow lamps. Compasses near the outer chain are drifting east by twelve degrees.",
+      "prompt": { "include_in_prompt": true, "priority": 85, "role": "scenario", "activation": { "always": true } }
+    },
+    {
+      "id": "sec_beats",
+      "title": "Suggested Beats",
+      "type": "tags",
+      "content": "Check the harbor ledger, Interview the returning skipper, Inspect the East Chain buoy, Avoid the tide-cave before slack water",
+      "prompt": { "include_in_prompt": false, "priority": 20, "role": "notes" }
+    }
+  ],
+  "created_at": "2026-12-03T12:00:00Z",
+  "updated_at": "2026-12-11T15:30:00Z"
+}

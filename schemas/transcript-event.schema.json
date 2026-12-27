@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pointless-tavern.local/schemas/transcript-event.schema.json",
+  "title": "Transcript Event (JSONL line)",
+  "type": "object",
+  "required": ["event_id", "seq", "ts", "type", "branch_id"],
+  "properties": {
+    "event_id": { "type": "string" },
+    "seq": { "type": "integer", "minimum": 0 },
+    "ts": { "type": "string" },
+    "type": {
+      "type": "string",
+      "enum": [
+        "message_added",
+        "message_revised",
+        "revision_selected",
+        "swipe_added",
+        "message_deleted",
+        "branch_created",
+        "summary_updated",
+        "var_updated"
+      ]
+    },
+    "branch_id": { "type": "string" }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "vault_path": "user/data",
+  "model": {
+    "mode": "mock",
+    "base_url": "http://127.0.0.1:8080/v1",
+    "api_key": "",
+    "model": "mock-tavern-rp",
+    "stream": true,
+    "seed": 42
+  },
+  "allow_shell_tool": false,
+  "allow_web_fetch": false,
+  "auto_approve_safe_reads": true,
+  "default_user_name": "Rowan",
+  "default_persona": "A quiet cartographer who carries a brass tide-compass and asks too many questions at dockside inns."
+}

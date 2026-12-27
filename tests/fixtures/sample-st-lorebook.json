@@ -1,0 +1,28 @@
+{
+  "name": "Harbor Fixture Lorebook",
+  "description": "ST World Info JSON fixture",
+  "entries": {
+    "0": {
+      "uid": 0,
+      "key": ["beacon", "shackle"],
+      "keysecondary": ["rust"],
+      "comment": "North Beacon Shackle",
+      "content": "The iron shackle holding the North Beacon sings before a gale.",
+      "constant": false,
+      "selective": true,
+      "order": 90,
+      "position": 1,
+      "disable": false
+    },
+    "1": {
+      "uid": 1,
+      "key": ["quarry"],
+      "comment": "Drowned Quarry",
+      "content": "Disabled test entry.",
+      "constant": false,
+      "order": 20,
+      "position": 0,
+      "disable": true
+    }
+  }
+}
