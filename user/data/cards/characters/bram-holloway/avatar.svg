@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <rect width="160" height="160" rx="18" fill="#231c1a"/>
+  <circle cx="80" cy="68" r="34" fill="#3a2c27" stroke="#b98a62" stroke-width="2"/>
+  <circle cx="66" cy="64" r="10" fill="none" stroke="#e4c29a" stroke-width="2"/>
+  <circle cx="94" cy="64" r="10" fill="none" stroke="#e4c29a" stroke-width="2"/>
+  <line x1="76" y1="64" x2="84" y2="64" stroke="#e4c29a" stroke-width="2"/>
+  <text x="80" y="138" font-family="monospace" font-size="13" fill="#d9b99b" text-anchor="middle">BH</text>
+</svg>

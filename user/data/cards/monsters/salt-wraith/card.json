@@ -1,0 +1,26 @@
+{
+  "id": "salt-wraith",
+  "name": "Salt Wraith",
+  "category": "monsters",
+  "tags": ["undead", "fog", "hazard", "custom-folder"],
+  "avatar": "avatar.svg",
+  "version": "1.0.0",
+  "sections": [
+    {
+      "id": "sec_desc",
+      "title": "Appearance & Behavior",
+      "type": "markdown",
+      "content": "A pale drift of brine crystals and tangled hemp rope that rises out of slack-water fog. Drawn to open flame and copper bell-lines. It leaves frost-rimmed barnacle rings wherever it pauses.",
+      "prompt": { "include_in_prompt": true, "priority": 65, "role": "lore", "activation": { "keywords": ["wraith", "salt", "brine", "bell-line"] } }
+    },
+    {
+      "id": "sec_stats",
+      "title": "Stat Block",
+      "type": "json",
+      "content": "{\n  \"threat\": \"moderate\",\n  \"weakness\": \"sealed oil flame / iron chain\",\n  \"drop\": \"phosphor salt vial\"\n}",
+      "prompt": { "include_in_prompt": false, "priority": 20, "role": "custom" }
+    }
+  ],
+  "created_at": "2026-12-04T18:00:00Z",
+  "updated_at": "2026-12-09T11:10:00Z"
+}

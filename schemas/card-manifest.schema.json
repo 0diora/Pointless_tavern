@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pointless-tavern.local/schemas/card-manifest.schema.json",
+  "title": "Universal Card Manifest",
+  "description": "Folder-based universal sectioned card manifest. Content may live inline or in separate section files inside the card directory.",
+  "type": "object",
+  "required": ["id", "name", "category", "tags", "sections", "created_at", "updated_at"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "category": { "type": "string", "minLength": 1, "description": "Folder name under user/data/cards/ (not a hardcoded enum)." },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "avatar": { "type": "string", "description": "Optional relative path inside the card folder (e.g. avatar.svg or avatar.png)." },
+    "version": { "type": "string" },
+    "creator": { "type": "string" },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "type"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "type": {
+            "type": "string",
+            "enum": ["markdown", "tags", "image", "chat_examples", "json", "yaml", "file", "html"]
+          },
+          "file": { "type": "string", "description": "Optional relative file inside card folder." },
+          "content": { "type": "string" },
+          "prompt": {
+            "type": "object",
+            "properties": {
+              "include_in_prompt": { "type": "boolean" },
+              "priority": { "type": "number" },
+              "role": {
+                "type": "string",
+                "enum": [
+                  "description",
+                  "personality",
+                  "style",
+                  "greeting",
+                  "scenario",
+                  "system_override",
+                  "post_history",
+                  "depth_note",
+                  "examples",
+                  "notes",
+                  "lore",
+                  "custom"
+                ]
+              },
+              "depth": { "type": "number" },
+              "activation": {
+                "type": "object",
+                "properties": {
+                  "always": { "type": "boolean" },
+                  "keywords": { "type": "array", "items": { "type": "string" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "extensions": { "type": "object" },
+    "created_at": { "type": "string" },
+    "updated_at": { "type": "string" }
+  }
+}

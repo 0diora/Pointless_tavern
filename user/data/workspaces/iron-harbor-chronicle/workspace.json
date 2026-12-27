@@ -1,0 +1,18 @@
+{
+  "id": "iron-harbor-chronicle",
+  "name": "Iron Harbor Chronicle",
+  "description": "Sample roleplay workspace investigating missing trawlers off East Breakwater.",
+  "active_chat": "session-01",
+  "active_preset": "default-rp",
+  "user_name": "Rowan",
+  "persona": "A quiet cartographer who carries a brass tide-compass and asks too many questions at dockside inns.",
+  "active_char_card": "characters/mara-kestrel",
+  "variables": {
+    "weather": "salt-fog",
+    "missing_boat": "Gullwing",
+    "alert_level": "2"
+  },
+  "rolling_summary": "Rowan arrived at East Breakwater signal tower during an early salt-fog bank. Mara Kestrel reported three trawlers logged out before sundown, only two returned lit, and local compasses are drifting east.",
+  "created_at": "2026-12-10T18:00:00Z",
+  "updated_at": "2026-12-25T21:42:45.251Z"
+}

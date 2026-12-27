@@ -1,0 +1,18 @@
+node_modules/
+dist/
+src-tauri/target/
+.vite/
+*.log
+.DS_Store
+user/data/secrets.json
+secrets.json
+
+
+# Harness chat history is runtime state (auto-created per chat on first use)
+user/data/workspaces/*/chats/*/chat_history.json
+
+# Workflow buttons + editor skill state are runtime data (seeded on first use)
+user/data/workspaces/*/buttons.json
+user/data/workspaces/*/buttons/
+user/data/workspaces/*/roleplay.jsonl
+user/data/editor-skills.json
