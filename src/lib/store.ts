@@ -18,7 +18,7 @@ import type {
   VaultSnapshot,
   WorkspaceConfig,
 } from '../types/domain.ts';
-import type { ButtonRunResult, EditorSkill, RoleplayEntry, WorkflowButton } from '../types/domain.ts';
+import type { ButtonRunResult, EditorSkill, RoleplayEntry, ToolLibraryEntry, WorkflowButton } from '../types/domain.ts';
 import { ipcInvoke, streamChatTurn } from './ipc.ts';
 import { loadBoolPref, loadNumberPref, savePref } from './utils.ts';
 
@@ -103,6 +103,7 @@ export interface AppState {
   harnessBusy: boolean;
   buttons: WorkflowButton[];
   editorSkills: EditorSkill[];
+  tools: ToolLibraryEntry[];
   roleplay: RoleplayEntry[];
   buttonEditor: ButtonEditorTarget;
   runningButtonId: string | null;
@@ -166,6 +167,7 @@ export const [state, setState] = createStore<AppState>({
   harnessBusy: false,
   buttons: [],
   editorSkills: [],
+  tools: [],
   roleplay: [],
   buttonEditor: null,
   runningButtonId: null,
@@ -709,12 +711,13 @@ export function openHarnessFile(): void {
 
 export async function refreshButtons(): Promise<void> {
   try {
-    const [buttons, roleplay, editorSkills] = await Promise.all([
+    const [buttons, roleplay, editorSkills, tools] = await Promise.all([
       ipcInvoke<WorkflowButton[]>('list_buttons'),
       ipcInvoke<RoleplayEntry[]>('list_roleplay'),
       ipcInvoke<EditorSkill[]>('list_editor_skills'),
+      ipcInvoke<ToolLibraryEntry[]>('list_tools'),
     ]);
-    setState({ buttons, roleplay, editorSkills });
+    setState({ buttons, roleplay, editorSkills, tools });
   } catch (err) {
     notify(`Buttons failed to load: ${err instanceof Error ? err.message : String(err)}`);
   }
@@ -780,5 +783,36 @@ export async function setEditorSkillActive(name: string, active: boolean): Promi
     setState('editorSkills', editorSkills);
   } catch (err) {
     notify(`Skill change failed: ${err instanceof Error ? err.message : String(err)}`);
+  }
+}
+
+/** Returns null on success, or the error message to show in the tool window. */
+export async function saveToolText(text: string): Promise<string | null> {
+  try {
+    const tools = await ipcInvoke<ToolLibraryEntry[]>('save_tool', { text });
+    setState('tools', tools);
+    void refreshButtons();
+    return null;
+  } catch (err) {
+    return err instanceof Error ? err.message : String(err);
+  }
+}
+
+export async function deleteTool(name: string): Promise<void> {
+  try {
+    const tools = await ipcInvoke<ToolLibraryEntry[]>('delete_tool', { name });
+    setState('tools', tools);
+    void refreshButtons();
+  } catch (err) {
+    notify(`Tool delete failed: ${err instanceof Error ? err.message : String(err)}`);
+  }
+}
+
+export async function setEditorToolActive(name: string, active: boolean): Promise<void> {
+  try {
+    const tools = await ipcInvoke<ToolLibraryEntry[]>('set_editor_tool_active', { name, active });
+    setState('tools', tools);
+  } catch (err) {
+    notify(`Tool change failed: ${err instanceof Error ? err.message : String(err)}`);
   }
 }

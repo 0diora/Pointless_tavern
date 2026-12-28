@@ -208,6 +208,14 @@ async function dispatch(b: TavernBackend, cmd: string, args: Record<string, unkn
       return b.listEditorSkills();
     case 'set_editor_skill_active':
       return b.setEditorSkillActive(String(args.name), args.active === true);
+    case 'list_tools':
+      return b.listToolLibrary();
+    case 'save_tool':
+      return b.saveToolText(String(args.text ?? ''));
+    case 'delete_tool':
+      return b.deleteTool(String(args.name));
+    case 'set_editor_tool_active':
+      return b.setEditorToolActive(String(args.name), args.active === true);
     case 'list_roleplay':
       return b.listRoleplay();
     // --- Harness (per-chat chat_history.json + r/w grants) ---

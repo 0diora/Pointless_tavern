@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { TOOL_NAME_PATTERN } from './tool-registry.ts';
 import type { WorkflowButton, ButtonFileGrant, ReadGrant, ButtonRole, ButtonSkill } from '../src/types/domain.ts';
 
 /**
@@ -63,6 +64,7 @@ export function normalizeButton(raw: Partial<WorkflowButton>, fallbackId?: strin
     outside_paths: (raw.outside_paths ?? []).map((p) => String(p).trim()).filter(Boolean),
     allow_internet: raw.allow_internet === true,
     roleplay_output: raw.roleplay_output === true,
+    tools: [...new Set((raw.tools ?? []).map((t) => String(t)).filter((t) => TOOL_NAME_PATTERN.test(t)))],
     budget_tokens: clampBudget(raw.budget_tokens),
     updated_at: new Date().toISOString(),
   };

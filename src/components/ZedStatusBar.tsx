@@ -2,6 +2,7 @@ import { Show } from 'solid-js';
 import { Folder, GitBranch, Terminal } from 'lucide-solid';
 import { setAppMode, setEditorAgentOpen, setState, setTerminalOpen, state } from '../lib/store.ts';
 import { SkillsDock } from './SkillsDock.tsx';
+import { ToolsDock } from './ToolsDock.tsx';
 
 export function ZedStatusBar() {
   const activeTab = () => state.tabs.find((t) => t.id === state.activeTabId);
@@ -76,6 +77,7 @@ export function ZedStatusBar() {
 
       <div class="row" style={{ gap: '4px' }}>
         <SkillsDock />
+        <ToolsDock />
         <Show when={activeTab()?.kind === 'file'}>
           <span class="status-item mono">
             Ln {state.cursorInfo.line}, Col {state.cursorInfo.col}

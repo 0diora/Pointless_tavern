@@ -691,6 +691,8 @@ export interface WorkflowButton {
   outside_paths: string[];
   allow_internet: boolean;
   roleplay_output: boolean;
+  /** Names of library tools this button may offer to the model. */
+  tools: string[];
   /** Context budget for this button's runs, in estimated tokens. */
   budget_tokens: number;
   updated_at: string;
@@ -703,6 +705,7 @@ export interface ButtonHistoryEntry {
   writes_applied: string[];
   writes_denied: { path: string; reason: string }[];
   dropped: string[];
+  tool_calls?: ToolCallRecord[];
 }
 
 export interface RoleplayEntry {
@@ -720,6 +723,7 @@ export interface ButtonRunResult {
   writes_applied: string[];
   writes_denied: { path: string; reason: string }[];
   dropped: string[];
+  tool_calls: ToolCallRecord[];
   tokens: number;
   budget: number;
 }
@@ -729,4 +733,19 @@ export interface EditorSkill {
   name: string;
   description: string;
   active: boolean;
+}
+
+// --- Tools (OpenAI-style function definitions) ---
+
+export interface ToolCallRecord {
+  name: string;
+  arguments: string;
+}
+
+export interface ToolLibraryEntry {
+  name: string;
+  description: string;
+  /** Active for the editor agent (bottom-bar Tools dock). */
+  editor_active: boolean;
+  definition: Record<string, unknown>;
 }

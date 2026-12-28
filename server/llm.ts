@@ -709,6 +709,62 @@ export async function streamOpenAiCompatible(
   return streamProviderCompletion(config, {}, prompt, temperature, topP, onToken);
 }
 
+export interface ToolCallRequest {
+  name: string;
+  arguments: string;
+}
+
+export interface ToolCompletion {
+  content: string;
+  tool_calls: ToolCallRequest[];
+}
+
+/**
+ * Non-streaming completion with OpenAI-style `tools`. Tool calls come back as data;
+ * nothing here executes them. Only OpenAI-compatible chat protocols can take tools.
+ */
+export async function completeWithTools(
+  config: ModelConfig,
+  secrets: Record<string, string>,
+  messages: { role: 'system' | 'user' | 'assistant'; content: string }[],
+  tools: unknown[],
+  maxTokens = 800,
+): Promise<ToolCompletion> {
+  const conn = resolveConnection(config, secrets);
+  if (conn.provider.protocol === 'mock') {
+    return { content: '[Mock] Tools are declared, but the mock model makes no tool calls.', tool_calls: [] };
+  }
+  if (conn.provider.protocol !== 'openai_chat') {
+    throw new Error(`Tools need an OpenAI-compatible chat provider; "${conn.provider.name}" does not take tools yet.`);
+  }
+  const model = config.model || conn.provider.default_model || 'local-model';
+  const { signal, cleanup } = withTimeout(conn.timeoutMs);
+  try {
+    const body = {
+      model,
+      messages,
+      tools,
+      max_tokens: maxTokens,
+      temperature: 1.0,
+      top_p: 0.95,
+      stream: false,
+      ...conn.extraBody,
+    };
+    const res = await fetch(conn.chatUrl, { method: 'POST', headers: conn.headers, body: JSON.stringify(body), signal });
+    if (!res.ok) throw new Error(`Model API ${res.status}: ${await res.text().catch(() => res.statusText)}`);
+    const data = (await res.json()) as {
+      choices?: Array<{ message?: { content?: string | null; tool_calls?: Array<{ function?: { name?: string; arguments?: string } }> } }>;
+    };
+    const message = data.choices?.[0]?.message ?? {};
+    const tool_calls = (message.tool_calls ?? [])
+      .filter((c) => c.function?.name)
+      .map((c) => ({ name: String(c.function!.name), arguments: String(c.function!.arguments ?? '{}') }));
+    return { content: message.content ?? '', tool_calls };
+  } finally {
+    cleanup();
+  }
+}
+
 /** Single-shot completion helper used by Editor Agent & Subagents across all providers. */
 export async function generateCompletionOnce(
   config: ModelConfig,

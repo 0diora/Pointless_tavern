@@ -13,6 +13,7 @@ const EMPTY: Partial<WorkflowButton> = {
   outside_paths: [],
   allow_internet: false,
   roleplay_output: false,
+  tools: [],
   budget_tokens: 12000,
 };
 
@@ -210,6 +211,26 @@ export function ButtonEditor(props: { target: string }) {
             />
           </div>
 
+          <div class="be-row" style={{ 'flex-wrap': 'wrap' }}>
+            <span class="muted" style={{ 'font-size': '11px' }}>Tools for this button:</span>
+            <Show when={state.tools.length} fallback={<span class="muted" style={{ 'font-size': '11px' }}>none defined — add one from the Tools dock</span>}>
+              <For each={state.tools}>
+                {(tool) => (
+                  <label class="be-check" title={tool.description}>
+                    <input
+                      type="checkbox"
+                      checked={(draft().tools ?? []).includes(tool.name)}
+                      onChange={(e) => {
+                        const cur = (draft().tools ?? []).filter((t) => t !== tool.name);
+                        setDraft({ ...draft(), tools: e.currentTarget.checked ? [...cur, tool.name] : cur });
+                      }}
+                    />
+                    {tool.name}
+                  </label>
+                )}
+              </For>
+            </Show>
+          </div>
           <div class="be-row">
             <label class="be-check" title="Switch for internet access. Stored with the button; the model call itself is not sandboxed by this switch.">
               <input

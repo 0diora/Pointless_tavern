@@ -8,6 +8,8 @@ import type {
   ButtonFileGrant,
   ButtonHistoryEntry,
   ButtonRunResult,
+  ToolCallRecord,
+  ToolLibraryEntry,
   CardManifest,
   CardSummary,
   ConnectionProfile,
@@ -46,6 +48,7 @@ import {
 import { TranscriptStore } from './transcript.ts';
 import { assemblePrompt } from './prompt-assembler.ts';
 import { parseSkillMarkdown, skillsPromptBlock, type ParsedSkill } from './editor-skills.ts';
+import { parseToolText, validateToolDefinition, type ToolDefinition, TOOL_NAME_PATTERN } from './tool-registry.ts';
 import {
   DEFAULT_BUTTON_BUDGET,
   estimateTokens,
@@ -73,6 +76,7 @@ import {
   toHarnessState,
 } from './harness.ts';
 import {
+  completeWithTools,
   generateCompletionOnce,
   listProviderModels,
   streamMockRpResponse,
@@ -1068,7 +1072,22 @@ export class TavernBackend {
     };
 
     const settings = this.getSettings();
-    const raw = await streamProviderCompletion({ ...settings.model, stream: false }, this.getSecrets(), prompt, 0.8, 0.95, () => {});
+    const toolDefs = this.buttonToolDefinitions(button);
+    let raw: string;
+    let toolCalls: ToolCallRecord[] = [];
+    if (toolDefs.length) {
+      const res = await completeWithTools(
+        settings.model,
+        this.getSecrets(),
+        messages.map((m) => ({ role: m.role, content: m.content })),
+        toolDefs,
+        1024,
+      );
+      raw = res.content;
+      toolCalls = res.tool_calls;
+    } else {
+      raw = await streamProviderCompletion({ ...settings.model, stream: false }, this.getSecrets(), prompt, 0.8, 0.95, () => {});
+    }
     const { writes, cleaned } = parseWrites(raw);
 
     const applied: string[] = [];
@@ -1098,7 +1117,7 @@ export class TavernBackend {
     fs.mkdirSync(histDir, { recursive: true });
     fs.appendFileSync(
       path.join(histDir, 'history.jsonl'),
-      JSON.stringify({ ts, input: instruction, output: cleaned, writes_applied: applied, writes_denied: denied, dropped: plan.dropped }) + '\n',
+      JSON.stringify({ ts, input: instruction, output: cleaned, writes_applied: applied, writes_denied: denied, dropped: plan.dropped, tool_calls: toolCalls }) + '\n',
     );
 
     let entry: RoleplayEntry | null = null;
@@ -1115,6 +1134,7 @@ export class TavernBackend {
       writes_applied: applied,
       writes_denied: denied,
       dropped: plan.dropped,
+      tool_calls: toolCalls,
       tokens: plan.tokens + promptTokens,
       budget,
     };
@@ -1895,6 +1915,88 @@ export class TavernBackend {
     return { proposal: prop, transcript };
   }
 
+  // --- Tools: user-written OpenAI-style function definitions ---
+
+  private toolsDir(): string {
+    return path.join(this.vaultRoot, 'tools');
+  }
+
+  private editorToolsFile(): string {
+    return path.join(this.vaultRoot, 'editor-tools.json');
+  }
+
+  private editorToolNames(): string[] {
+    return readJson<{ active: string[] }>(this.editorToolsFile(), { active: [] }).active ?? [];
+  }
+
+  /** Every valid tool in the library, with its editor-wide state. Invalid files are skipped and logged. */
+  private loadToolDefinitions(): { name: string; description: string; definition: ToolDefinition }[] {
+    const dir = this.toolsDir();
+    if (!fs.existsSync(dir)) return [];
+    const out: { name: string; description: string; definition: ToolDefinition }[] = [];
+    for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
+      const checked = validateToolDefinition(readJson<unknown>(path.join(dir, file), null));
+      if (checked.ok) out.push({ name: checked.tool.function.name, description: checked.tool.function.description, definition: checked.tool });
+      else this.log('warn', 'tools', `Skipped tools/${file}: ${checked.error}`);
+    }
+    return out;
+  }
+
+  listToolLibrary(): ToolLibraryEntry[] {
+    const active = new Set(this.editorToolNames());
+    return this.loadToolDefinitions().map((t) => ({
+      name: t.name,
+      description: t.description,
+      editor_active: active.has(t.name),
+      definition: t.definition as unknown as Record<string, unknown>,
+    }));
+  }
+
+  /** Save a tool typed in the tool window. The text must be a valid OpenAI-style function definition. */
+  saveToolText(text: string): ToolLibraryEntry[] {
+    const parsed = parseToolText(text);
+    if (!parsed.ok) throw new Error(parsed.error);
+    const name = parsed.tool.function.name;
+    fs.mkdirSync(this.toolsDir(), { recursive: true });
+    writeJson(path.join(this.toolsDir(), `${name}.json`), parsed.tool);
+    this.log('info', 'tools', `Saved tool ${name}`);
+    return this.listToolLibrary();
+  }
+
+  /** Delete a tool and remove it from the editor and from every button that used it. */
+  deleteTool(name: string): ToolLibraryEntry[] {
+    if (!TOOL_NAME_PATTERN.test(name)) throw new Error(`Invalid tool name: ${name}`);
+    fs.rmSync(path.join(this.toolsDir(), `${name}.json`), { force: true });
+    writeJson(this.editorToolsFile(), { active: this.editorToolNames().filter((n) => n !== name) });
+    for (const btn of this.listButtons()) {
+      if (btn.tools.includes(name)) this.saveButton({ id: btn.id, tools: btn.tools.filter((t) => t !== name) });
+    }
+    this.log('info', 'tools', `Deleted tool ${name}`);
+    return this.listToolLibrary();
+  }
+
+  setEditorToolActive(name: string, active: boolean): ToolLibraryEntry[] {
+    const known = this.loadToolDefinitions().map((t) => t.name);
+    if (!known.includes(name)) throw new Error(`Tool not found: ${name}`);
+    const set = new Set(this.editorToolNames());
+    if (active) set.add(name);
+    else set.delete(name);
+    writeJson(this.editorToolsFile(), { active: [...set].filter((n) => known.includes(n)) });
+    return this.listToolLibrary();
+  }
+
+  /** Definitions the editor agent may offer (editor-wide on). */
+  private editorToolDefinitions(): ToolDefinition[] {
+    const active = new Set(this.editorToolNames());
+    return this.loadToolDefinitions().filter((t) => active.has(t.name)).map((t) => t.definition);
+  }
+
+  /** Definitions a workflow button may offer (its own list). */
+  private buttonToolDefinitions(button: WorkflowButton): ToolDefinition[] {
+    const wanted = new Set(button.tools);
+    return this.loadToolDefinitions().filter((t) => wanted.has(t.name)).map((t) => t.definition);
+  }
+
   // --- Editor skills (OpenCode / Claude Code style SKILL.md folders) ---
 
   private editorSkillsDir(): string {
@@ -2057,6 +2159,26 @@ export class TavernBackend {
         reply: `${stats}\n\nTo make an edit, ask me to *draft*, *append*, *rewrite*, or *create* a file (e.g. \`Draft an outline in notes/chapter-1.md\`) and I'll propose a reviewable diff.\n\n*(Mock Agent · switch provider in Connections for live inference.)*`,
         proposal: null,
       };
+    }
+
+    const editorTools = this.editorToolDefinitions();
+    if (editorTools.length) {
+      const harnessNote = this.buildHarnessBlock();
+      const res = await completeWithTools(
+        settings.model,
+        this.getSecrets(),
+        [
+          { role: 'system', content: `You are a calm, concise coding and writing assistant embedded in a Zed-like editor. Respect the harness grants.${skillsSuffix}` },
+          { role: 'user', content: `${harnessNote.markdown.slice(0, 8000)}\n\nQuestion: ${instruction}` },
+        ],
+        editorTools,
+        700,
+      );
+      for (const call of res.tool_calls) {
+        this.addTrace('main_agent', 'tool_call', `tool: ${call.name}`, call.arguments);
+      }
+      const callText = res.tool_calls.map((c) => `Tool call requested: \`${c.name}\` ${c.arguments}`).join('\n');
+      return { reply: [res.content, callText].filter(Boolean).join('\n\n'), proposal: null };
     }
 
     const harness = this.buildHarnessBlock();
